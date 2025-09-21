@@ -1,0 +1,115 @@
+[gd_scene load_steps=14 format=3 uid="uid://bpdoxrbp7eqrl"]
+
+[ext_resource type="Texture2D" uid="uid://dbyxxbaenbo7b" path="res://sprites/DinoSprites - doux.png" id="1_pq8q7"]
+[ext_resource type="Script" uid="uid://cpcr7yo7ni1j6" path="res://player.gd" id="1_pyidc"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_pq8q7"]
+size = Vector2(12.396698, 14.049591)
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pq8q7"]
+animation = &"idle"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_pyidc"]
+animation = &"run"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_pyidc"]
+advance_mode = 2
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_vvh5c"]
+advance_mode = 2
+advance_expression = "velocity"
+
+[sub_resource type="AnimationNodeStateMachineTransition" id="AnimationNodeStateMachineTransition_28aoi"]
+advance_mode = 2
+advance_expression = "!velocity"
+
+[sub_resource type="AnimationNodeStateMachine" id="AnimationNodeStateMachine_vvh5c"]
+states/Start/position = Vector2(181, 132)
+states/idle/node = SubResource("AnimationNodeAnimation_pq8q7")
+states/idle/position = Vector2(397, 94)
+states/run/node = SubResource("AnimationNodeAnimation_pyidc")
+states/run/position = Vector2(397, 172)
+transitions = ["Start", "idle", SubResource("AnimationNodeStateMachineTransition_pyidc"), "idle", "run", SubResource("AnimationNodeStateMachineTransition_vvh5c"), "run", "idle", SubResource("AnimationNodeStateMachineTransition_28aoi")]
+
+[sub_resource type="Animation" id="Animation_pyidc"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 1,
+"values": [0]
+}
+
+[sub_resource type="Animation" id="Animation_pq8q7"]
+resource_name = "idle"
+length = 0.8
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.4, 0.6),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [0, 1, 2, 1]
+}
+
+[sub_resource type="Animation" id="Animation_vvh5c"]
+resource_name = "run"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite2D:frame")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.40000004, 0.6, 0.8, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 1,
+"values": [4, 5, 6, 7, 8, 9]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_vvh5c"]
+_data = {
+&"RESET": SubResource("Animation_pyidc"),
+&"idle": SubResource("Animation_pq8q7"),
+&"run": SubResource("Animation_vvh5c")
+}
+
+[node name="Node2D" type="Node2D"]
+
+[node name="Player" type="CharacterBody2D" parent="."]
+position = Vector2(600, 300)
+script = ExtResource("1_pyidc")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player"]
+position = Vector2(-1, 1)
+scale = Vector2(2.42, 2.42)
+shape = SubResource("RectangleShape2D_pq8q7")
+
+[node name="Sprite2D" type="Sprite2D" parent="Player"]
+texture_filter = 1
+scale = Vector2(2.015, 2.015)
+texture = ExtResource("1_pq8q7")
+hframes = 24
+
+[node name="AnimationTree" type="AnimationTree" parent="Player"]
+tree_root = SubResource("AnimationNodeStateMachine_vvh5c")
+advance_expression_base_node = NodePath("..")
+anim_player = NodePath("../AnimationPlayer")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="Player"]
+libraries = {
+&"": SubResource("AnimationLibrary_vvh5c")
+}
